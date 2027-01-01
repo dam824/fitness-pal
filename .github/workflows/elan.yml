@@ -1,0 +1,93 @@
+name: ÉLAN · Tests et livraison ARM64
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: elan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Site et API
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, mbstring, dom
+          coverage: none
+          tools: composer:v2
+      - name: Tester le site, les données et les mouvements
+        run: |
+          npm ci --no-fund --no-audit
+          npm test
+          npm run build
+      - name: Tester les comptes et les autorisations
+        working-directory: backend
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          SESSION_DRIVER: array
+          CACHE_STORE: array
+        run: |
+          mkdir -p tests/Unit
+          composer install --prefer-dist --no-interaction --no-progress
+          php vendor/bin/phpunit --do-not-cache-result
+
+  images:
+    name: Tester et archiver les images du NAS
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Construire les deux images identifiées par le commit
+        run: |
+          docker build --platform linux/arm64 --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "elan-v4-api:$GITHUB_SHA" backend
+          docker build --platform linux/arm64 --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "elan-v4-elan:$GITHUB_SHA" -f Dockerfile.frontend .
+      - name: Vérifier les images ensemble avec une base temporaire
+        run: |
+          sh init.sh --qa
+          for service in api elan; do
+            docker tag "elan-v4-$service:$GITHUB_SHA" "elan-v4-$service:latest"
+          done
+          docker compose --env-file .env.qa -p elan-v4 up -d --no-build --wait --wait-timeout 180
+          base=http://127.0.0.1:8793
+          for path in / /manifest.webmanifest /sw.js /anatomy/atlas.bin; do
+            curl --fail --silent --show-error --max-time 10 "$base$path" -o /dev/null
+          done
+          curl -fsS --max-time 10 "$base/api/health" | jq -e '.ready == true'
+          code=$(curl -sS --max-time 10 -H 'Accept: application/json' -o /dev/null -w '%{http_code}' "$base/api/journal")
+          test "$code" = 401
+      - name: Préparer les archives
+        run: |
+          mkdir bundle
+          for service in api elan; do
+            docker save "elan-v4-$service:$GITHUB_SHA" | gzip -1 > "bundle/$service.tar.gz"
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: elan-${{ github.sha }}-${{ github.run_attempt }}
+          path: bundle/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
