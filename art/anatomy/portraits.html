@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <title>Élan · Série anatomique</title>
+  </head>
+  <body>
+    <script type="module">
+      import { makeView } from '../../src/anatomyRenderer'
+      import { frames as cycles } from '../../src/motion'
+      import { map } from '../../src/anatomy'
+
+      // Azimut, hauteur du cadre en cm, altitude du centre, profondeur, hauteur de caméra.
+      const frames = {
+        strict: [27, 54, 123, 6, 36],
+        row: [156, 58, 125, -3, 44],
+        step: [-17, 87, 87, 3, 14],
+        goblet: [23, 62, 76, 3, 45],
+        air: [-2, 58, 74, 3, 14],
+        split: [-43, 58, 76, 4, 22],
+        hinge1: [148, 68, 81, -2, 32],
+        hinge: [-160, 64, 78, -2, 52],
+        boxer: [-119, 51, 128, 0, 44],
+        reach: [151, 67, 144, -2, 50],
+        march: [161, 57, 33, 1, 18],
+        climber: [21, 61, 103, 7, 48],
+        pike: [47, 52, 124, 3, 44],
+        tap: [-24, 49, 116, 7, 35],
+        beast: [1, 60, 121, 7, 18],
+        cat: [19, 46, 116, 8, 28],
+        lizard: [-9, 43, 80, 5, 45],
+        bridge: [149, 53, 88, -3, 40],
+        hollow: [29, 57, 109, 7, 42],
+        thruster: [-32, 72, 142, 3, 34],
+        shift: [6, 53, 74, 3, 20],
+        wall: [-157, 52, 129, -1, 50],
+        rotate: [34, 48, 117, 6, 33],
+        side: [-46, 49, 117, 6, 45],
+        breath: [-15, 47, 122, 8, 50],
+        calfRaise: [-143, 59, 31, 1, 21],
+        frontRaise: [43, 61, 131, 3, 43],
+        overhead: [31, 85, 89, 3, 45],
+        curl: [20, 57, 123, 6, 32],
+        crunch: [-14, 53, 114, 7, 42],
+        halfSquat: [-22, 65, 75, 4, 28],
+        wallPush: [-30, 55, 126, 4, 44],
+      }
+      const poses = {
+        strict: [56, 114, 17, 1, 101, 0.65],
+        air: [52, 152, 69, 16, 31, 1],
+        hinge: [113, 151, 71, 3, 31, 1],
+        reach: [146, 229, 108, 6, 51, 0.88],
+        bridge: [64, 107, 27, -10, 57, 1],
+        hollow: [70, 148, 31, -15, 69, 1],
+        pike: [62, 119, 42, -19, 63, 0.58],
+        calfRaise: [125, 196, 94, 10, 25, 1],
+        frontRaise: [53, 189, 88, 19, 27, 1],
+        overhead: [-53, 197, 93, 3, 21, 1],
+        curl: [44, 188, 88, 7, 24, 0.86],
+        crunch: [63, 109, 26, -8, 61, 1],
+        halfSquat: [56, 170, 81, 19, 25, 1],
+        wallPush: [66, 184, 86, 33, 22, 0.93],
+      }
+      for (const [id, f] of Object.entries(cycles)) {
+        poses[id] = [
+          f.angle,
+          Math.max(f.span, ((f.width ?? 99) * 340) / 520),
+          f.y,
+          f.z,
+          f.alt ?? 17,
+          f.poster,
+        ]
+      }
+      window.renderPortrait = async (key) => {
+        const [id, pose] = key.split('-')
+        const frame = (pose ? poses : frames)[id]
+        const canvas = document.createElement('canvas')
+        const [w, h] = pose ? [520, 340] : [400, 400]
+        canvas.style = 'width:' + w + 'px;height:' + h + 'px'
+        document.body.appendChild(canvas)
+        window.portrait = frame
+        const view = await makeView(canvas, id)
+        try {
+          view.paint(frame[0], null, frame[5] || 0, !!pose)
+          if (!window.portraitDone) throw Error('Le cadrage a échoué')
+          return canvas.toDataURL('image/png')
+        } finally {
+          view.dispose()
+          canvas.remove()
+        }
+      }
+      window.ids = Object.keys(map).concat(Object.keys(poses).map((key) => key + '-pose'))
+    </script>
+  </body>
+</html>

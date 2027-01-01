@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <title>Élan · Planches de secours</title>
+  </head>
+  <body>
+    <script type="module">
+      import { makeView } from '../../src/anatomyRenderer'
+      import { map } from '../../src/anatomy'
+      window.renderAtlas = async (id) => {
+        const canvas = document.createElement('canvas')
+        canvas.style = 'width:182px;height:370px'
+        document.body.appendChild(canvas)
+        const view = await makeView(canvas, id)
+        try {
+          return [0, 180].map((deg) => {
+            view.paint(deg, null)
+            return canvas.toDataURL('image/png')
+          })
+        } finally {
+          view.dispose()
+          canvas.remove()
+        }
+      }
+      import { frames } from '../../src/motion'
+      import { moves } from '../../src/moves'
+      window.extras = Object.keys(moves)
+      const stages = {
+        strict: [0, 0.55, 1],
+        air: [0, 0.55, 1],
+        hinge: [0, 0.53, 1],
+        reach: [0, 0.5, 1],
+        bridge: [0, 0.5, 1],
+        hollow: [0, 1, 0.25],
+        pike: [0, 0.55, 1],
+        row: [0, 0.24, 0.46],
+        goblet: [0, 0.48, 0.7],
+        hinge1: [0, 0.25, 0.5],
+        thruster: [0.32, 0.48, 0.68],
+        split: [0, 0.115, 0.25],
+        march: [0, 0.25, 0.75],
+        step: [0.34, 0.5, 0.66, 0.98],
+        climber: [0, 0.25, 0.75],
+        tap: [0, 0.13, 0.25],
+        beast: [0, 0.13, 0.25],
+        cat: [0, 0.5],
+        lizard: [0, 0.125, 0.25],
+        boxer: [0, 0.25, 0.75],
+        shift: [0, 0.25, 0.75],
+        wall: [0, 0.5],
+        rotate: [0, 0.25, 0.75],
+        side: [0, 0.111, 0.25],
+        breath: [0.42, 0],
+      }
+      window.phases = async (id) => {
+        const canvas = document.createElement('canvas')
+        canvas.style = 'width:464px;height:334px'
+        document.body.appendChild(canvas)
+        const view = await makeView(canvas, id)
+        try {
+          const az =
+            frames[id]?.angle ??
+            {
+              strict: 68,
+              air: 54,
+              hinge: 107,
+              reach: 42,
+              bridge: 74,
+              hollow: 70,
+              pike: 73,
+              calfRaise: 123,
+              curl: 42,
+              wallPush: 77,
+              crunch: 68,
+              frontRaise: 53,
+              halfSquat: 55,
+              overhead: 47,
+            }[id]
+          const values = stages[id] ?? [0, 1, 0.22]
+          if (values.length !== moves[id].phases.length) throw Error(id + ' : phases incorrectes')
+          return values.map((t) => {
+            view.paint(az, null, t, true)
+            return canvas.toDataURL('image/png')
+          })
+        } finally {
+          view.dispose()
+          canvas.remove()
+        }
+      }
+      window.moves = Object.keys(map)
+    </script>
+  </body>
+</html>

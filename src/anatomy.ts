@@ -1,0 +1,260 @@
+/** Zones de surface ou, pour les muscles profonds, régions anatomiques correspondantes. */
+export const names = {
+  chest: 'Pectoraux',
+  shoulders: 'Deltoïdes',
+  arms: 'Triceps',
+  biceps: 'Biceps',
+  abs: 'Grand droit',
+  obliques: 'Obliques',
+  back: 'Grand dorsal',
+  upper: 'Trapèzes et région des rhomboïdes',
+  spine: 'Muscles paravertébraux',
+  glutes: 'Fessiers',
+  quads: 'Quadriceps',
+  ham: 'Ischio-jambiers',
+  inner: 'Adducteurs',
+  hip: 'Fléchisseurs de hanche',
+  calf: 'Mollets',
+  ribs: 'Côtes et diaphragme',
+}
+export type Zone = keyof typeof names
+type Regions = { main: Zone[]; assist: Zone[]; action: string; angle: number }
+function target(main: Zone[], assist: Zone[], action: string, angle = 0): Regions {
+  return { main, assist, action, angle }
+}
+export const map: Record<string, Regions> = {
+  strict: target(
+    ['chest', 'arms'],
+    ['shoulders', 'abs'],
+    'La poitrine et les triceps repoussent le sol. Les abdominaux maintiennent le bassin dans l’axe.',
+    23,
+  ),
+  row: target(
+    ['back', 'upper'],
+    ['biceps', 'shoulders'],
+    'Le grand dorsal ramène le bras vers le buste. Les muscles entre les omoplates accompagnent le tirage.',
+    160,
+  ),
+  step: target(
+    ['quads', 'glutes'],
+    ['abs', 'shoulders'],
+    'Les jambes te relèvent. En planche, les épaules et le ventre stabilisent tes appuis.',
+    20,
+  ),
+  goblet: target(
+    ['quads', 'glutes'],
+    ['abs'],
+    'Le bassin et les genoux se déplient ensemble. Les abdominaux maintiennent la charge près du buste.',
+    20,
+  ),
+  air: target(
+    ['quads', 'glutes'],
+    ['inner'],
+    'Les quadriceps tendent les genoux et les fessiers redressent le bassin.',
+    25,
+  ),
+  split: target(
+    ['quads', 'glutes'],
+    ['ham'],
+    'La jambe avant porte l’essentiel de l’effort au retour debout. Change de jambe à chaque répétition.',
+    33,
+  ),
+  hinge1: target(
+    ['ham', 'glutes'],
+    ['spine'],
+    'Les muscles de l’arrière de la cuisse freinent la descente. Le dos reste stable malgré la charge décalée.',
+    155,
+  ),
+  hinge: target(
+    ['ham', 'glutes'],
+    ['spine'],
+    'La hanche se plie pendant que le dos reste long. Les fessiers te ramènent debout.',
+    155,
+  ),
+  boxer: target(
+    ['shoulders', 'arms'],
+    ['obliques'],
+    'L’épaule avance et le coude se déplie. Les obliques accompagnent la rotation du tronc.',
+    -36,
+  ),
+  reach: target(
+    ['shoulders'],
+    ['upper'],
+    'Les deltoïdes lèvent les bras. Les omoplates accompagnent la montée.',
+    -27,
+  ),
+  march: target(
+    ['calf', 'hip'],
+    ['glutes'],
+    'Le mollet participe à la poussée. Les fléchisseurs de hanche avancent la cuisse opposée.',
+    155,
+  ),
+  climber: target(
+    ['hip', 'abs'],
+    ['shoulders'],
+    'Les fléchisseurs de hanche rapprochent le genou du buste. Les abdominaux limitent le mouvement du bassin.',
+    19,
+  ),
+  pike: target(
+    ['shoulders', 'arms'],
+    ['chest'],
+    'Le tronc incliné reporte une partie de l’effort sur les épaules. Les triceps tendent les coudes.',
+    -48,
+  ),
+  tap: target(
+    ['obliques', 'abs'],
+    ['shoulders'],
+    'Sur une seule main, le tronc résiste à la rotation et l’épaule porte le poids du corps.',
+    22,
+  ),
+  beast: target(
+    ['abs', 'obliques'],
+    ['quads', 'shoulders'],
+    'Le tronc limite la rotation. Les cuisses maintiennent les genoux au-dessus du sol.',
+    22,
+  ),
+  cat: target(
+    ['abs'],
+    ['spine'],
+    'Les abdominaux aident à arrondir le dos. Les muscles le long de la colonne s’allongent en douceur.',
+    20,
+  ),
+  lizard: target(
+    ['hip', 'inner'],
+    ['upper'],
+    'La fente mobilise l’avant de la hanche arrière et l’intérieur de la cuisse. Le haut du dos accompagne l’ouverture.',
+    15,
+  ),
+  bridge: target(
+    ['glutes'],
+    ['ham'],
+    'Les fessiers soulèvent le bassin. L’arrière des cuisses participe à l’extension de la hanche.',
+    163,
+  ),
+  hollow: target(
+    ['abs', 'obliques'],
+    ['hip'],
+    'Les abdominaux maintiennent le bas du dos en contact avec le sol pendant que les jambes s’allongent.',
+    15,
+  ),
+  thruster: target(
+    ['quads', 'glutes', 'shoulders'],
+    ['arms'],
+    'Les jambes lancent la montée. Les épaules et les triceps terminent la poussée.',
+    30,
+  ),
+  shift: target(
+    ['inner', 'quads'],
+    ['glutes'],
+    'L’intérieur de la cuisse tendue s’allonge. La jambe fléchie te ramène au centre.',
+    3,
+  ),
+  wall: target(
+    ['upper', 'shoulders'],
+    [],
+    'Les épaules montent avec les bras. Les muscles qui guident les omoplates accompagnent leur rotation.',
+    167,
+  ),
+  rotate: target(
+    ['obliques'],
+    ['upper'],
+    'Les obliques guident la rotation du buste, en gardant le bassin face à toi.',
+    29,
+  ),
+  side: target(
+    ['obliques', 'back'],
+    [],
+    'Le flanc et le grand dorsal du côté du bras levé s’allongent. Alterne les côtés.',
+    46,
+  ),
+  breath: target(
+    ['ribs'],
+    [],
+    'Le diaphragme, sous les côtes, descend à l’inspiration. La zone montre où sentir les côtes s’écarter.',
+    15,
+  ),
+  calfRaise: target(
+    ['calf'],
+    [],
+    'Les mollets soulèvent les talons, puis freinent le retour au sol.',
+    148,
+  ),
+  frontRaise: target(
+    ['shoulders'],
+    ['upper'],
+    'Les deltoïdes soulèvent les bras. Les trapèzes accompagnent le mouvement des omoplates.',
+    32,
+  ),
+  overhead: target(
+    ['quads', 'glutes'],
+    ['abs', 'shoulders'],
+    'Les jambes relèvent le bassin. Les épaules maintiennent les bras en l’air et le tronc reste stable.',
+    29,
+  ),
+  curl: target(
+    ['biceps'],
+    [],
+    'Les biceps participent à la flexion des coudes, puis contrôlent le retour des avant-bras.',
+    -31,
+  ),
+  crunch: target(
+    ['abs'],
+    ['obliques'],
+    'Les abdominaux rapprochent les côtes du bassin sur une courte amplitude.',
+    24,
+  ),
+  halfSquat: target(
+    ['quads', 'glutes'],
+    [],
+    'Les cuisses et les fessiers maintiennent la position pendant la pause, puis tendent les jambes.',
+    33,
+  ),
+  wallPush: target(
+    ['chest', 'arms'],
+    ['shoulders'],
+    'La poitrine et les triceps repoussent le corps à partir des mains posées contre le mur.',
+    -24,
+  ),
+}
+export const defaultBack: Zone[] = ['arms', 'upper', 'back', 'spine', 'glutes', 'ham', 'calf']
+
+export const animated = [
+  'strict',
+  'air',
+  'hinge',
+  'reach',
+  'bridge',
+  'hollow',
+  'pike',
+  'calfRaise',
+  'frontRaise',
+  'overhead',
+  'curl',
+  'crunch',
+  'halfSquat',
+  'wallPush',
+  'row',
+  'goblet',
+  'hinge1',
+  'thruster',
+  'split',
+  'march',
+  'step',
+  'climber',
+  'tap',
+  'beast',
+  'cat',
+  'lizard',
+  'boxer',
+  'shift',
+  'wall',
+  'rotate',
+  'side',
+  'breath',
+]
+export const portrait = (id: string) => '/portraits/' + id + '.webp'
+export const pose = (id: string) => '/portraits/' + id + '-pose.webp'
+export const isFloor = (id: string) =>
+  ['bridge', 'hollow', 'crunch', 'strict', 'pike', 'climber', 'tap', 'beast', 'cat', 'lizard'].includes(
+    id,
+  )

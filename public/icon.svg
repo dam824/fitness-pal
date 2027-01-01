@@ -1,0 +1,7 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+<defs><radialGradient id="l"><stop stop-color="#113c50"/><stop offset="1" stop-color="#07121b"/></radialGradient></defs>
+<rect width="512" height="512" rx="100" fill="url(#l)"/>
+<g transform="translate(184 78) scale(9) skewX(-13)">
+<path fill="#f3fcff" d="M1 10H27V17H10V21.5H24V28H10V32.5H27V40H1Z"/>
+<path fill="#6aeaff" d="M7 7L14 0H26L16 7Z"/>
+</g></svg>

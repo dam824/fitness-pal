@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head>
+  <body style="margin: 0">
+    <div id="app"></div>
+    <script type="module">
+      import { createApp } from 'vue'
+      import Demo from '../../src/Demo.vue'
+      import '../../src/style.css'
+      createApp(Demo, { id: location.search.slice(1) || 'strict' }).mount('#app')
+    </script>
+  </body>
+</html>

@@ -1,0 +1,71 @@
+services:
+  elan:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    restart: unless-stopped
+    ports:
+      - "${ELAN_BIND:-127.0.0.1}:${ELAN_PORT:-8792}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 4s
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:?Lancer sh init.sh}
+      APP_NAME: Elan
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: error
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: elan
+      DB_USERNAME: elan
+      DB_PASSWORD: ${DB_PASSWORD:?Lancer sh init.sh}
+      CACHE_STORE: database
+      SESSION_DRIVER: database
+      SESSION_COOKIE: ${ELAN_COOKIE:-elan4_session}
+      SESSION_LIFETIME: 10080
+      SESSION_ENCRYPT: "true"
+      SESSION_SECURE_COOKIE: ${ELAN_HTTPS:-true}
+      ELAN_ATTEMPTS: ${ELAN_ATTEMPTS:-10}
+      HASH_DRIVER: argon2id
+      ELAN_SETUP: ${ELAN_SETUP:-}
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1',9000)?0:1);"]
+      interval: 5s
+      timeout: 3s
+      retries: 8
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: elan
+      POSTGRES_USER: elan
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Lancer sh init.sh}
+    volumes:
+      - journals:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "elan", "-d", "elan"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  journals:

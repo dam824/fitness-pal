@@ -1,0 +1,14 @@
+vendor
+.env*
+storage/logs/*
+storage/framework/cache/*
+bootstrap/cache/*.php
+database/*.sqlite*
+tests
+.phpunit*
+auth.json
+storage/app/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/*.key
+*.log
