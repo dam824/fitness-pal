@@ -2,17 +2,17 @@
 import Mark from './Mark.vue'
 import { onMounted, onBeforeUnmount, computed, ref, watch, defineAsyncComponent } from 'vue'
 import {
-  House,
-  CalendarDays,
-  Box,
-  Utensils,
-  ChartNoAxesColumn,
   ChevronRight,
   ArrowRight,
   Play,
   WifiOff,
   Settings2,
-} from 'lucide-vue-next'
+  House,
+  CalendarDays,
+  Sprint,
+  Utensils,
+  Analytics,
+} from './icons'
 import Home from './Home.vue'
 import Demo from './Demo.vue'
 import Player from './Player.vue'
@@ -45,8 +45,13 @@ import {
 import { levels, historyRows, clamp, short } from './data'
 import { status, conflict, resolve, syncError } from './account'
 import { phaseImage, moves } from './moves'
-const pages = ['Aujourd’hui', 'Programme', 'Mouvements', 'Nutrition', 'Suivi']
-const icons = [House, CalendarDays, Box, Utensils, ChartNoAxesColumn]
+const pages = [
+  { label: 'Aujourd’hui', icon: House },
+  { label: 'Programme', icon: CalendarDays },
+  { label: 'Mouvements', icon: Sprint },
+  { label: 'Nutrition', icon: Utensils },
+  { label: 'Suivi', icon: Analytics },
+] as const
 const components = [
   Home,
   defineAsyncComponent(() => import('./Program.vue')),
@@ -145,13 +150,23 @@ watch(
         <button class="brand" aria-label="Élan, accueil" @click="go(0, clamp(today, cycle))">
           <Mark />
         </button>
-        <nav aria-label="Navigation principale">
+        <nav aria-label="Navigation principale" :style="{ '--tabs': pages.length }">
+          <span
+            v-if="page < pages.length"
+            class="nav-lens"
+            aria-hidden="true"
+            :style="{ '--position': page }"
+          />
           <button
-            v-for="(label, i) in pages"
+            v-for="({ label, icon }, i) in pages"
+            :key="label"
+            :aria-label="label"
+            :title="label"
             :aria-current="page === i ? 'page' : undefined"
             @click="go(i, i === 0 ? clamp(today, cycle) : day)"
           >
-            <component :is="icons[i]" :stroke-width="page === i ? 2.45 : 1.9" />{{ label }}
+            <component :is="icon" />
+            <span>{{ label }}</span>
           </button>
         </nav>
         <button

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ChevronLeft, ChevronRight, Check, Ellipsis, ArrowLeftRight } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, Check, Ellipsis, ArrowLeftRight } from './icons'
 import { day, cycle, go, week, sheet, today, edit, toast } from './store'
 import { fmt, short, weeks } from './data'
 import { checkSchedule, plan, suggestedLevel } from './sport'
@@ -94,33 +94,35 @@ function endSwipe(event: TouchEvent) {
         <h1>Programme</h1>
         <button v-if="current && day !== today" class="link" @click="day = today">Recentrer</button>
       </div>
-      <div class="legend">
-        <span>Effort prévu</span><span>{{ span }} semaine{{ span > 1 ? 's' : '' }}</span>
-      </div>
-      <div
-        class="cycle"
-        :style="{ gridTemplateColumns: 'repeat(' + span + ',1fr)' }"
-        role="group"
-        aria-label="Choisir une semaine"
-      >
-        <button
-          v-for="(series, i) of effort"
-          :key="i"
-          :aria-pressed="week === i"
-          :title="weeks[i]"
-          @click="day = i * 7 + (day % 7)"
+      <div class="effort glass-panel">
+        <div class="legend">
+          <span>Effort prévu</span><span>{{ span }} semaine{{ span > 1 ? 's' : '' }}</span>
+        </div>
+        <div
+          class="cycle"
+          :style="{ gridTemplateColumns: 'repeat(' + span + ',1fr)' }"
+          role="group"
+          aria-label="Choisir une semaine"
         >
-          <span class="bars" aria-hidden="true">
-            <i
-              v-for="(v, j) in series"
-              :key="j"
-              :class="{ unknown: v == null }"
-              :style="{ height: v == null ? '22px' : Math.max(2, 4.5 * v) + 'px' }"
-            />
-          </span>
-          <span>S{{ i + 1 }}</span>
-          <span class="hidden">, {{ weeks[i] }}</span>
-        </button>
+          <button
+            v-for="(series, i) of effort"
+            :key="i"
+            :aria-pressed="week === i"
+            :title="weeks[i]"
+            @click="day = i * 7 + (day % 7)"
+          >
+            <span class="bars" aria-hidden="true">
+              <i
+                v-for="(v, j) in series"
+                :key="j"
+                :class="{ unknown: v == null }"
+                :style="{ height: v == null ? '22px' : Math.max(2, 4.5 * v) + 'px' }"
+              />
+            </span>
+            <span>S{{ i + 1 }}</span>
+            <span class="hidden">, {{ weeks[i] }}</span>
+          </button>
+        </div>
       </div>
       <div class="weekly">
         <div aria-live="polite">
@@ -254,13 +256,16 @@ function endSwipe(event: TouchEvent) {
   text-transform: uppercase;
   color: var(--gray);
 }
+.effort {
+  padding: 14px 12px 9px;
+}
 .legend {
-  margin: 32px 0 8px;
+  margin-bottom: 10px;
 }
 .cycle {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
-  margin: 0 -9px;
+  margin: 0 -8px;
 }
 .cycle button {
   display: grid;
@@ -268,7 +273,8 @@ function endSwipe(event: TouchEvent) {
   padding: 4px 5px 9px;
   justify-items: center;
   font: inherit;
-  min-width: 44px;
+  min-width: 0;
+  border-radius: 12px;
 }
 .bars {
   display: flex;
@@ -280,6 +286,7 @@ function endSwipe(event: TouchEvent) {
 .bars i {
   flex: 1;
   background: #829098;
+  border-radius: 3px;
 }
 .bars i.unknown {
   background: transparent;
@@ -287,6 +294,8 @@ function endSwipe(event: TouchEvent) {
 }
 .cycle [aria-pressed='true'] {
   color: var(--action);
+  background: #ffffffa6;
+  box-shadow: var(--ice-rim);
   font-weight: 700;
 }
 .cycle [aria-pressed='true'] i:not(.unknown) {
@@ -311,7 +320,6 @@ function endSwipe(event: TouchEvent) {
 }
 .weekly .ic svg {
   width: 23px;
-  stroke-width: 1.75;
 }
 .focus {
   max-width: 36ch;
@@ -373,7 +381,7 @@ function endSwipe(event: TouchEvent) {
   width: clamp(86px, 9vw, 140px);
   aspect-ratio: 1.65;
   object-fit: cover;
-  border-radius: 3px;
+  border-radius: 13px;
 }
 .description {
   flex: 1;
@@ -444,10 +452,6 @@ function endSwipe(event: TouchEvent) {
   }
 }
 @media (max-width: 939px) {
-  .legend {
-    margin-top: 6px;
-    margin-bottom: 0;
-  }
   .weekly {
     margin: 18px 0 15px;
   }
@@ -505,7 +509,6 @@ function endSwipe(event: TouchEvent) {
 }
 @media (max-width: 372px) {
   .cycle button {
-    min-width: 0;
     padding: 2px;
   }
   .schedule {

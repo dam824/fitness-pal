@@ -10,7 +10,7 @@ import {
   Pause,
   ChevronLeft,
   ChevronRight,
-} from 'lucide-vue-next'
+} from './icons'
 import { map, names, defaultBack, animated, isFloor, type Zone } from './anatomy'
 import type { makeView } from './anatomyRenderer'
 const emit = defineEmits(['close', 'open', 'flat'])
@@ -229,7 +229,7 @@ watch(fallback, (failed) => {
 </script>
 <template>
   <div class="atlas" :class="{ preview }">
-    <div class="figure" :class="{ floor: !fallback && horizontal, fallback }">
+    <div class="figure" :class="{ floor: !fallback && horizontal, fallback, 'glass-stage': !preview }">
       <canvas
         v-if="!fallback"
         ref="canvas"
@@ -375,7 +375,7 @@ watch(fallback, (failed) => {
 .figure {
   container-type: inline-size;
   position: relative;
-  background: radial-gradient(ellipse at 50% 43%, #183749, #09151f 62%, #070d14);
+  --light: 50% 38%;
   color: white;
   border-radius: 14px;
   overflow: hidden;
@@ -611,9 +611,10 @@ watch(fallback, (failed) => {
   gap: 6px;
   border-radius: 22px;
   position: static;
-  background: #0a1a28a3;
-  backdrop-filter: blur(16px);
-  box-shadow: inset 0 0 0 1px #e1fbff29;
+  background: #0a1a2852;
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+  box-shadow: var(--glass-rim);
   min-height: 44px;
   font-size: 12px;
 }
@@ -658,7 +659,10 @@ watch(fallback, (failed) => {
   z-index: 0;
 }
 .ctrl button {
-  background: #09182270;
+  background: #09182259;
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+  box-shadow: var(--glass-rim);
   border-radius: 22px;
 }
 @media (min-width: 601px) {

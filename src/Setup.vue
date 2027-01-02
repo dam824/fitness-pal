@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
-import { ArrowLeft, ArrowRight, Check, CalendarDays, Utensils } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, Check, CalendarDays, Utensils } from './icons'
 import { levels, newCycle, localISO, fmt, type Cycle } from './data'
 import { validFoodDate } from './food'
 import { plan, suggestedLevel, validAssessment, type Assessment } from './sport'
@@ -196,7 +196,7 @@ function submit() {
         <p>{{ range(mealDate, mealDuration) }}</p>
       </section>
     </template>
-    <div v-if="preview" class="preview" aria-live="polite">
+    <div v-if="preview" class="preview glass-stage" aria-live="polite">
       <div class="previewHead">
         <span>{{
           editing && editing.kinds[0] !== 'A' ? 'Exemple de séance' : 'Première séance'
@@ -326,16 +326,17 @@ h3 {
   border-radius: 8px;
   flex: 1;
   padding: 8px 4px;
-  background: #e9eeee;
+  background: var(--glass-ice);
+  box-shadow: var(--ice-rim);
   color: #344448;
   font-size: 14px;
   font-weight: 525;
   letter-spacing: -0.012em;
 }
 .choices button[aria-pressed='true'] {
-  background: var(--deep);
+  background: var(--glass-ink);
   color: #aff5ff;
-  box-shadow: inset 0 0 0 1px #253941;
+  box-shadow: var(--glass-rim);
 }
 .setup section {
   border-top: 1px solid var(--line);
@@ -389,8 +390,8 @@ h3 {
   justify-content: space-between;
 }
 .preview {
-  border-radius: 14px;
-  background: var(--deep);
+  border-radius: 19px;
+  --light: 88% 12%;
   color: white;
   padding: 17px;
   margin: 8px 0 16px;

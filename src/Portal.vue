@@ -2,7 +2,7 @@
 import Mark from './Mark.vue'
 import Setup from './Setup.vue'
 import { onMounted, ref, watch, defineAsyncComponent } from 'vue'
-import { ArrowRight, ArrowLeft, Eye, EyeOff, Upload } from 'lucide-vue-next'
+import { ArrowRight, ArrowLeft, Eye, EyeOff, Upload } from './icons'
 import { startup, user, screen, first, needsCode, authenticate, logout, createProfile } from './account'
 import { empty, key, parseBackup, type DB, type Cycle } from './data'
 import GoalFields from './GoalFields.vue'
@@ -423,7 +423,7 @@ p:not(.error) {
 .configuring .pane {
   padding-block: 22px;
   min-width: 0;
-  background: #edf3f5;
+  background: radial-gradient(ellipse at 0% 40%, #bbd4df, #edf3f5 80%);
 }
 .configuring .pane > * {
   max-width: 514px;
@@ -431,8 +431,9 @@ p:not(.error) {
   padding: 20px clamp(20px, 3vw, 36px) 25px;
   border-radius: 22px;
   border: 1px solid #fff;
-  background: #ffffffbd;
-  backdrop-filter: blur(28px);
+  background: var(--glass-ice);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
   box-shadow: 0 12px 42px #0827370b;
 }
 .configuring h1 {
@@ -461,6 +462,7 @@ p:not(.error) {
     border: none;
     box-shadow: none;
     background: none;
+    -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 }

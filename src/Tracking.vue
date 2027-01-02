@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import SlideTabs from './SlideTabs.vue'
 import { ref, computed } from 'vue'
-import { ArrowUpRight, ChevronRight, ChevronLeft, Plus, Check } from 'lucide-vue-next'
+import { ArrowUpRight, ChevronRight, ChevronLeft, Plus, Check } from './icons'
 import { db, edit, cycle, day, go, today } from './store'
 import { historyRows, records, levels, short, fmt } from './data'
 import { weekReview, recordProgress, objectives, sumKnown, minutes, number } from './coach'
@@ -171,7 +172,7 @@ const weightPath = computed(() =>
           <span>Marche et vélo</span>
         </div>
       </div>
-      <div class="goal" aria-live="polite">
+      <div class="goal glass-panel" aria-live="polite">
         <div class="dial">
           <svg viewBox="0 0 120 120" aria-hidden="true">
             <line
@@ -201,9 +202,13 @@ const weightPath = computed(() =>
       </div>
     </div>
   </section>
-  <div class="tabs">
-    <button v-for="(n, i) in tabs" @click="switchTab(i)" :aria-pressed="tab === i">{{ n }}</button>
-  </div>
+  <SlideTabs
+    class="stats-tabs"
+    label="Indicateur"
+    :labels="tabs"
+    :model-value="tab"
+    @update:model-value="switchTab"
+  />
   <div class="details" v-if="filtered.length || tab !== 0">
     <section v-if="!tab">
       <h2>Records</h2>
@@ -392,9 +397,6 @@ const weightPath = computed(() =>
 .arrows span {
   white-space: nowrap;
 }
-.arrows .ic svg {
-  stroke-width: 1.75;
-}
 .totals {
   gap: clamp(26px, 4vw, 70px);
   margin: 16px 0 34px;
@@ -550,6 +552,7 @@ const weightPath = computed(() =>
 }
 .goal {
   gap: clamp(18px, 2.3vw, 34px);
+  padding: clamp(16px, 2.4vw, 30px);
 }
 .dial {
   position: relative;
@@ -598,23 +601,9 @@ const weightPath = computed(() =>
   color: var(--gray);
   line-height: 1.4;
 }
-.tabs {
-  justify-content: flex-start;
-  gap: clamp(20px, 3vw, 50px);
-  margin: 42px 0 30px;
-  border-color: var(--line);
-}
-.tabs button {
-  min-width: 44px;
-  font-size: 16px;
-  font-weight: 520;
-  letter-spacing: -0.01em;
-  border-bottom-width: 2px;
-}
-.tabs button[aria-pressed='true'] {
-  color: var(--ink);
-  border-color: var(--chart);
-  font-weight: 650;
+.stats-tabs {
+  max-width: 640px;
+  margin: 24px 0;
 }
 .blank {
   padding: 12px 0;
@@ -826,11 +815,10 @@ const weightPath = computed(() =>
   }
   .goal {
     padding-left: clamp(24px, 3vw, 46px);
-    border-left: 1px solid var(--line);
     min-height: 180px;
   }
-  .tabs {
-    margin-top: 52px;
+  .stats-tabs {
+    margin: 38px 0;
   }
 }
 @media (max-width: 939px) {
@@ -838,9 +826,7 @@ const weightPath = computed(() =>
     padding-top: 5px;
   }
   .goal {
-    border-top: 1px solid var(--line);
     margin-top: 20px;
-    padding-top: 20px;
   }
   .dial {
     width: 112px;
@@ -848,13 +834,8 @@ const weightPath = computed(() =>
   .dial span {
     font-size: 22px;
   }
-  .tabs {
+  .stats-tabs {
     margin: 20px 0;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .tabs button {
-    font-size: 15px;
   }
   .totals {
     margin: 11px 0 15px;
@@ -893,7 +874,7 @@ const weightPath = computed(() =>
     font-size: 18px;
   }
   .goal {
-    gap: 16px;
+    gap: 14px;
     margin-top: 16px;
     padding-top: 16px;
   }
@@ -908,17 +889,8 @@ const weightPath = computed(() =>
     font-size: 13px;
     margin-top: 5px;
   }
-  .tabs {
-    margin-top: 13px;
-  }
-  .tabs button {
-    font-size: 14px;
-  }
 }
 @media (max-width: 374px) {
-  .tabs button {
-    font-size: 13px;
-  }
   .arrows {
     font-size: 12px;
   }

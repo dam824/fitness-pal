@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SlideTabs from './SlideTabs.vue'
 import { computed, ref } from 'vue'
 import {
   Play,
@@ -11,7 +12,7 @@ import {
   Footprints,
   Target,
   TriangleAlert,
-} from 'lucide-vue-next'
+} from './icons'
 import {
   day,
   cycle,
@@ -123,7 +124,7 @@ function showGesture(id: string) {
           @click="day = d.d"
         >
           <span aria-hidden="true">{{ d.weekday }}</span><b aria-hidden="true">{{ d.num }}</b
-          ><span class="sr">{{ d.label }}</span> <Check v-if="d.done" :size="11" :stroke-width="3" /><i
+          ><span class="sr">{{ d.label }}</span> <Check v-if="d.done" :size="11" /><i
             v-else-if="d.log?.walk"
           />
         </button>
@@ -139,7 +140,7 @@ function showGesture(id: string) {
       <div><TriangleAlert :size="17" /> {{ cue.title }}</div>
       <p>{{ cue.text }}</p>
     </div>
-    <div class="cover" :class="['cover-' + s.kind, { quiet: !guided }]">
+    <div class="cover glass-stage" :class="['cover-' + s.kind, { quiet: !guided }]">
       <div class="meta">
         <div class="eyebrow">
           <span>{{
@@ -192,7 +193,7 @@ function showGesture(id: string) {
   </div>
   <div class="spread">
     <section class="under">
-      <div v-if="!cue.caution" class="cue" aria-live="polite">
+      <div v-if="!cue.caution" class="cue glass-panel" aria-live="polite">
         <div>
           <Target :size="16" />{{ cue.title }}
           <button v-if="!cycle.assessment" class="adjust" @click="sheet = 'setup'">
@@ -239,16 +240,14 @@ function showGesture(id: string) {
           {{ blocks.every((b) => open.includes(b.block)) ? 'Tout replier' : 'Tout déplier' }}
         </button>
       </div>
-      <div class="seg" v-if="strength">
-        <button
-          v-for="(v, i) in levels"
-          :class="{ active: i === level }"
-          :aria-pressed="i === level"
-          @click="level = i as 0 | 1 | 2"
-        >
-          {{ v }}
-        </button>
-      </div>
+      <SlideTabs
+        v-if="strength"
+        class="intensity"
+        label="Intensité"
+        :labels="levels"
+        :model-value="level"
+        @update:model-value="level = $event as 0 | 1 | 2"
+      />
       <div v-for="b in blocks" class="block" :key="b.block">
         <button class="blocktitle" :aria-expanded="open.includes(b.block)" @click="toggle(b.block)">
           <span class="index">{{ String(b.i + 1).padStart(2, '0') }}</span><b>{{ b.title }}</b
@@ -308,6 +307,7 @@ function showGesture(id: string) {
   background: var(--night);
   color: white;
   isolation: isolate;
+  padding-bottom: 18px;
 }
 .daily:before {
   content: '';
@@ -335,7 +335,7 @@ function showGesture(id: string) {
   align-items: center;
 }
 .weekline {
-  border-block: 1px solid #ffffff20;
+  border-top: 1px solid #ffffff20;
   justify-content: space-between;
   padding: 10px 0;
 }
@@ -413,7 +413,13 @@ function showGesture(id: string) {
   grid-template-columns: 52% 48%;
   grid-template-rows: 1fr auto;
   min-height: clamp(390px, 34vw, 485px);
-  isolation: isolate;
+  margin: 10px 0 0;
+  border-radius: 26px;
+  padding-inline: clamp(18px, 3.5vw, 54px);
+  --light: 80% 42%;
+  background:
+    linear-gradient(110deg, #071521f7 15%, #0c2e41b0 75%, #082431c7),
+    url('/covers/team.webp') 50% 40% / cover;
 }
 .meta {
   align-self: center;
@@ -488,7 +494,7 @@ h1.long {
   position: absolute;
   inset: 0;
   background: radial-gradient(closest-side at 50% 49%, #13465b, transparent);
-  z-index: -1;
+  z-index: 0;
 }
 .show :deep(.atlas) {
   position: absolute;
@@ -545,8 +551,12 @@ h1.long {
   height: 100%;
   position: absolute;
   object-fit: cover;
-  z-index: -1;
+  border-radius: 0 22px 22px 0;
+  z-index: 0;
   mask-image: linear-gradient(to right, transparent, #000 42%);
+}
+.quiet .meta {
+  z-index: 1;
 }
 .quiet p {
   line-height: 1.5;
@@ -566,11 +576,12 @@ h1.long {
 .outline {
   grid-area: 1/1;
 }
-.outline .seg {
+.outline .intensity {
   margin: 18px 0 12px;
 }
 .cue {
-  padding: 0 0 22px;
+  padding: 17px 18px;
+  margin-bottom: 18px;
 }
 .cue div {
   gap: 8px;
@@ -654,9 +665,10 @@ h1.long {
 .movement img {
   width: 72px;
   height: 62px;
-  background: #102633;
+  background: var(--thumbnail);
+  box-shadow: var(--glass-rim);
   object-fit: contain;
-  border-radius: 8px;
+  border-radius: 13px;
 }
 .movement small {
   display: block;
@@ -699,7 +711,7 @@ h1.long {
 .dinner img {
   width: 88px;
   height: 80px;
-  border-radius: 9px;
+  border-radius: 15px;
   object-fit: cover;
 }
 .dinner h3 {
@@ -806,9 +818,8 @@ h1.long {
     margin-top: 24px;
   }
   .cue {
-    padding-bottom: 20px;
-    margin-bottom: 21px;
-    border-bottom: 1px solid var(--line);
+    padding: 15px 16px;
+    margin-bottom: 22px;
   }
   .cue p {
     font-size: 16px;
@@ -817,7 +828,7 @@ h1.long {
     border-bottom: none;
     padding-bottom: 0;
   }
-  .outline .seg {
+  .outline .intensity {
     margin-top: 12px;
   }
   .blocktitle {
@@ -861,6 +872,9 @@ h1.long {
   .cover {
     grid-template-columns: 50% 50%;
     min-height: 0;
+    margin: 4px -6px 0;
+    padding-inline: 14px;
+    border-radius: 23px;
   }
   .meta {
     padding: 24px 0 26px;
@@ -1012,8 +1026,8 @@ h1.long {
 .launch .ic,
 .rehearse,
 .future {
-  border: 1px solid #c6f6ff26;
-  box-shadow: inset 0 1px 1px #e8fbff1c;
+  border: 0;
+  box-shadow: var(--glass-rim);
   background: var(--glass);
   -webkit-backdrop-filter: var(--frost);
   backdrop-filter: var(--frost);
@@ -1048,6 +1062,13 @@ h1.long {
   }
   .launch {
     margin-top: 14px;
+    margin-bottom: 14px;
+  }
+  .daily {
+    padding-bottom: 14px;
+  }
+  .show::before {
+    inset: 0;
   }
 }
 @media (max-width: 360px) {
