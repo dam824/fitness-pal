@@ -11,7 +11,7 @@ import {
   Check,
   Expand,
   X,
-} from 'lucide-vue-next'
+} from './icons'
 import { plan } from './sport'
 import { stamp, tick, hit, type Run } from './clock'
 import { moves } from './moves'
@@ -256,7 +256,7 @@ watch(
           <small v-if="rest">{{ next ? 'À suivre · ' + next.block : 'Relâche le corps' }}</small>
           <template v-if="!completed">
             <button v-for="it in step.items" :key="it.id" class="gesture" @click="show(it.id)">
-              <div class="stage" :class="{ live: showPose }">
+              <div class="stage glass-stage" :class="{ live: showPose }">
                 <Anatomy
                   v-if="showPose && !demo && !rest && !release && !paused"
                   :id="it.id"
@@ -436,7 +436,7 @@ small {
   margin-top: 3px;
 }
 .stage {
-  background: radial-gradient(ellipse at 50% 45%, #153b4d, #0b202e 85%);
+  --light: 50% 45%;
   position: relative;
   border-radius: 10px;
   display: grid;
@@ -475,7 +475,8 @@ small {
 .undo {
   width: 68px;
   flex: none;
-  background: #343840;
+  background: var(--glass);
+  box-shadow: var(--glass-rim);
   height: 58px;
   border-radius: 50%;
   display: grid;

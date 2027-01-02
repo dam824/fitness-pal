@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
-import { X } from 'lucide-vue-next'
+import { X } from './icons'
 defineProps<{ title: string; wide?: boolean }>()
 defineEmits(['close'])
 const el = ref<HTMLDialogElement>()
@@ -19,7 +19,7 @@ onUnmounted(() => el.value?.close())
     @click.self="$emit('close')"
   >
     <div class="paper">
-      <div class="sheethead">
+      <div class="sheethead glass-bar">
         <h2>{{ title }}</h2>
         <button class="ic" aria-label="Fermer" @click="$emit('close')"><X /></button>
       </div>
@@ -32,7 +32,8 @@ body:has(dialog[open]) {
   overflow: hidden;
 }
 dialog {
-  background: var(--paper);
+  background: linear-gradient(145deg, #f8fcfdeb, #f6f9faf7 52%);
+  box-shadow: var(--ice-rim);
   color: inherit;
   max-width: none;
   width: min(560px, 100%);
@@ -59,10 +60,12 @@ dialog::backdrop {
   align-items: center;
   justify-content: space-between;
   z-index: 3;
-  background: var(--paper);
+  margin-inline: -12px;
+  padding-inline: 12px;
 }
 .sheethead .ic {
-  background: #e3ebef;
+  background: #d7e3e990;
+  box-shadow: var(--ice-rim);
   border-radius: 50%;
   flex: none;
 }

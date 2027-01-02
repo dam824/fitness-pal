@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import SlideTabs from './SlideTabs.vue'
 import { ref, computed, watchEffect, onMounted } from 'vue'
-import { Play, Pause, Maximize2, Minimize2, ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { Play, Pause, Maximize2, Minimize2, ChevronLeft, ChevronRight } from './icons'
 import { phaseImage, moves } from './moves'
 import Sheet from './Sheet.vue'
 import Anatomy from './Anatomy.vue'
@@ -14,6 +15,10 @@ const frame = ref(0),
   slow = ref(false)
 const next = (i: number) =>
   (frame.value = (frame.value + i + m.value.phases.length) % m.value.phases.length)
+function selectView(i: number) {
+  playing.value = false
+  anatomy.value = i === 0
+}
 onMounted(() => {
   for (let i in m.value.phases) {
     let im = new Image()
@@ -29,23 +34,17 @@ watchEffect((clean) => {
 </script>
 <template>
   <Sheet :title="m.name" :wide @close="wide ? (wide = false) : $emit('close')">
-    <div class="switch" v-if="!wide">
-      <button
-        :aria-pressed="anatomy"
-        @click="
-          () => {
-            playing = false
-            anatomy = true
-          }
-        "
-      >
-        Muscles 3D
-      </button>
-      <button :aria-pressed="!anatomy" @click="anatomy = false">Technique</button>
-    </div>
+    <SlideTabs
+      v-if="!wide"
+      class="switch"
+      label="Vue du mouvement"
+      :labels="['Muscles 3D', 'Technique']"
+      :model-value="anatomy ? 0 : 1"
+      @update:model-value="selectView"
+    />
     <Anatomy v-if="anatomy" :id :key="id" :animate @close="$emit('close')" />
     <template v-else>
-      <div class="studio">
+      <div class="studio glass-stage">
         <button class="ic enlarge" aria-label="Changer la taille" @click="wide = !wide">
           <Minimize2 v-if="wide" /><Maximize2 v-else />
         </button>
@@ -131,30 +130,9 @@ watchEffect((clean) => {
 </template>
 <style scoped>
 .switch {
-  display: flex;
-  gap: 25px;
-  margin: -7px 0 14px;
-  border-bottom: 1px solid var(--line);
-}
-.switch button {
-  color: var(--gray);
-  font-size: 15px;
-  position: relative;
-}
-.switch button[aria-pressed='true'] {
-  color: var(--ink);
-}
-.switch button[aria-pressed='true']::after {
-  content: '';
-  height: 2px;
-  background: #00adc7;
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
+  margin: 0 0 14px;
 }
 .studio {
-  background: #0b1c28;
   color: white;
   border-radius: 14px;
   position: relative;
@@ -285,7 +263,10 @@ dd {
 }
 .studio .enlarge {
   border-radius: 50%;
-  background: #102633b3;
+  background: var(--glass);
+  box-shadow: var(--glass-rim);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
   backdrop-filter: blur(8px);
 }
 </style>

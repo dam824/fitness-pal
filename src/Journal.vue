@@ -117,7 +117,7 @@ function remove() {
           :max="600"
           integer
         />
-        <div class="score" v-if="stats.label">
+        <div class="score glass-panel" v-if="stats.label">
           {{ stats.label }} <span v-if="stats.total != null"> · {{ stats.total }} reps</span>
         </div>
         <p class="error" v-if="scoreError(p, l)">{{ scoreError(p, l) }}</p>
@@ -227,7 +227,7 @@ function remove() {
       <button v-if="existing" type="button" class="danger" @click="confirm = 'delete'">
         Supprimer le bilan
       </button>
-      <div class="savebar">
+      <div class="savebar glass-bar">
         <p class="error" role="alert" v-if="message">{{ message }}</p>
         <button class="primary">Enregistrer mon bilan</button>
       </div>
@@ -253,7 +253,7 @@ function remove() {
 </template>
 <style scoped>
 .score {
-  background: #ffebe6;
+  --glass-ice: linear-gradient(120deg, #ffe2d99c, #ffd2c463);
   color: #a72d17;
   padding: 10px 12px;
   border-radius: 10px;
@@ -261,7 +261,6 @@ function remove() {
   font-weight: 800;
 }
 .savebar {
-  background: var(--paper);
   position: sticky;
   bottom: 0;
   padding: 10px 0 calc(10px + env(safe-area-inset-bottom));

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Footprints, Bike } from 'lucide-vue-next'
+import { Footprints, Bike } from './icons'
 import { entry, edit, day, week, db, sheet, draft, onSave } from './store'
 import Sheet from './Sheet.vue'
 import Num from './NumberField.vue'

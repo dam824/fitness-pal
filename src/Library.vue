@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SlideTabs from './SlideTabs.vue'
 import { ref, computed, watch, nextTick } from 'vue'
 import {
   Search,
@@ -9,7 +10,7 @@ import {
   ChevronLeft,
   ChevronDown,
   X,
-} from 'lucide-vue-next'
+} from './icons'
 import Anatomy from './Anatomy.vue'
 import { map, names, animated, pose, isFloor } from './anatomy'
 import { moves } from './moves'
@@ -99,7 +100,7 @@ function reset() {
   <div class="collection">
     <section class="feature" aria-label="Explorer les animations 3D">
       <div
-        class="scene"
+        class="scene glass-stage"
         :class="{ horizontal: !flat && isFloor(featured), extended: featured === 'strict' }"
       >
         <div class="copy">
@@ -158,7 +159,7 @@ function reset() {
       </div>
     </section>
     <section class="catalog" aria-label="Répertoire des mouvements">
-      <div class="filters">
+      <div class="filters glass-bar">
         <div class="search">
           <Search :size="19" /><input
             ref="search"
@@ -182,8 +183,13 @@ function reset() {
           </button>
         </div>
         <div class="tabs">
-          <button :aria-pressed="!personal" @click="personal = false">Tous</button>
-          <button :aria-pressed="personal" @click="personal = true">Mon programme</button>
+          <SlideTabs
+            class="scope"
+            label="Exercices"
+            :labels="['Tous', 'Mon programme']"
+            :model-value="personal ? 1 : 0"
+            @update:model-value="personal = $event === 1"
+          />
           <label :class="{ active: category }">
             <span aria-hidden="true">{{ category || 'Catégorie' }}</span>
             <ChevronDown :size="15" />
@@ -235,7 +241,7 @@ function reset() {
   display: grid;
   grid-template-columns: 52% 48%;
   position: relative;
-  background: radial-gradient(ellipse at 75% 42%, #174055, #0a1a25 49%, #060d13 85%);
+  --light: 79% 38%;
   color: white;
   min-height: clamp(365px, 36vw, 500px);
   border-radius: 22px;
@@ -327,7 +333,8 @@ function reset() {
   margin-top: 10px;
 }
 .rail .ic {
-  background: #e5edf1;
+  background: var(--glass-ice);
+  box-shadow: var(--ice-rim);
   border-radius: 50%;
   color: var(--ink);
 }
@@ -347,7 +354,8 @@ function reset() {
   border: 2px solid transparent;
   scroll-snap-align: center;
   position: relative;
-  background: #102633;
+  background: var(--thumbnail);
+  box-shadow: var(--glass-rim);
   height: clamp(68px, 7vw, 100px);
   border-radius: 13px;
   overflow: hidden;
@@ -365,7 +373,7 @@ function reset() {
 }
 .film [aria-pressed='true'] {
   border-color: #00869f;
-  background: #103746;
+  background: radial-gradient(ellipse at 50% 30%, #166378cb, #0c3043ed);
 }
 .catalog {
   min-width: 0;
@@ -374,16 +382,17 @@ function reset() {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: #f6f9faef;
-  -webkit-backdrop-filter: var(--frost);
-  backdrop-filter: var(--frost);
+  padding-bottom: 8px;
   padding-top: 12px;
   margin-top: -12px;
 }
 .search {
   gap: 10px;
   color: var(--gray);
-  background: #e5ecef;
+  background: #ffffffab;
+  box-shadow:
+    inset 0 0 0 1px #526f801f,
+    inset 0 1px 2px #fff;
   padding: 3px 17px;
   border-radius: 29px;
 }
@@ -404,38 +413,34 @@ function reset() {
 .search .ic {
   margin-right: -12px;
 }
+.scope {
+  flex: 1;
+}
 .tabs {
-  gap: clamp(18px, 2vw, 32px);
-  margin: 7px 0 0;
-  overflow: visible;
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
   align-items: center;
   flex-wrap: wrap;
 }
-.tabs button,
-.tabs label {
-  min-height: 48px;
-  min-width: 44px;
-  font-size: 15px;
-  letter-spacing: -0.01em;
-  font-weight: 540;
-  border-bottom: 2px solid transparent;
-}
-.tabs button[aria-pressed='true'] {
-  color: var(--ink);
-  border-color: var(--action);
-  font-weight: 630;
-}
 .tabs label {
   position: relative;
+  min-height: 44px;
+  padding-inline: 14px;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  font-weight: 550;
   gap: 5px;
   margin-left: auto;
   color: var(--gray);
   cursor: pointer;
+  border-radius: 30px;
+  background: var(--glass-ice);
+  box-shadow: var(--ice-rim);
 }
 .tabs label.active {
   color: var(--action);
   font-weight: 620;
-  border-color: currentColor;
 }
 .tabs select {
   position: absolute;
@@ -473,7 +478,8 @@ function reset() {
 .library img {
   width: clamp(76px, 7vw, 96px);
   height: 74px;
-  background: #102633;
+  background: var(--thumbnail);
+  box-shadow: var(--glass-rim);
   object-fit: contain;
   border-radius: 11px;
 }
@@ -595,13 +601,9 @@ function reset() {
     width: 72px;
     height: 62px;
   }
-  .tabs {
-    gap: 18px;
-    margin-top: 4px;
-  }
-  .tabs button,
   .tabs label {
-    font-size: 14px;
+    font-size: 13px;
+    padding-inline: 10px;
   }
   .search {
     padding-block: 2px;
@@ -624,12 +626,8 @@ function reset() {
     padding: 0 12px;
     font-size: 13px;
   }
-  .tabs {
-    gap: 9px;
-  }
-  .tabs button,
   .tabs label {
-    font-size: 13px;
+    padding-inline: 7px;
   }
 }
 @media (max-height: 550px) {
@@ -642,7 +640,7 @@ function reset() {
 .horizontal {
   display: block;
   container-type: inline-size;
-  background: radial-gradient(ellipse at 53% 52%, #174055, #0a1a25 54%, #060d13 90%);
+  --light: 56% 43%;
   --pad: clamp(18px, 2.4vw, 36px);
 }
 .horizontal .copy {

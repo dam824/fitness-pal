@@ -8,13 +8,14 @@ import {
   ChevronLeft,
   ChevronRight,
   SlidersHorizontal,
-  Heart,
   Minus,
   Plus,
   Search,
   Utensils,
-} from 'lucide-vue-next'
+} from './icons'
 import Sheet from './Sheet.vue'
+import SlideTabs from './SlideTabs.vue'
+import FavoriteButton from './FavoriteButton.vue'
 import { localISO, dateAt, type DB } from './data'
 import { adjustDay, adjustWeek, proposal, proposeWeek, targets } from './foodPersonal'
 import {
@@ -269,8 +270,8 @@ const filtered = computed(() =>
   }),
 )
 function favorite(i: number) {
-  const flags = (props.data.favorites ??= {})
-  flags[i] = !flags[i]
+  props.data.favorites ??= {}
+  props.data.favorites[i] = !props.data.favorites[i]
 }
 function toggleCheck(x: { key: string; qty: number }) {
   const flags = (props.data.shop ??= {})
@@ -370,16 +371,13 @@ const steps = computed(() =>
   <div class="food">
     <div class="top">
       <h1>Nutrition</h1>
-      <div class="tabs">
-        <button
-          v-for="(label, i) in ['Menu', 'Recettes', 'Courses']"
-          :key="label"
-          :aria-pressed="tab === i"
-          @click="changeTab(i)"
-        >
-          {{ label }}
-        </button>
-      </div>
+      <SlideTabs
+        class="food-tabs"
+        label="Nutrition"
+        :labels="['Menu', 'Recettes', 'Courses']"
+        :model-value="tab"
+        @update:model-value="changeTab"
+      />
     </div>
     <div class="dates">
       <button class="calendarLink" title="Calendrier des repas" @click="openCalendar">
@@ -410,7 +408,7 @@ const steps = computed(() =>
     </div>
 
     <div v-if="tab === 0" class="spread">
-      <button class="personal" @click="sheet = 'personal'">
+      <button class="personal glass-panel" @click="sheet = 'personal'">
         <span class="plans">
           <small aria-live="polite">{{ active ? 'Portions ajustées' : 'Menu par personne' }}</small>
           <span class="modify"
@@ -451,14 +449,11 @@ const steps = computed(() =>
             </span>
             <strong>{{ dinner.name }}<ArrowUpRight :size="26" /></strong>
           </button>
-          <button
-            class="heart"
-            :aria-pressed="!!data.favorites?.[dinner.id]"
-            aria-label="Dîner favori"
-            @click="favorite(dinner.id)"
-          >
-            <Heart :fill="data.favorites?.[dinner.id] ? 'currentColor' : 'none'" />
-          </button>
+          <FavoriteButton
+            label="Dîner favori"
+            :liked="!!data.favorites?.[dinner.id]"
+            @toggle="favorite(dinner.id)"
+          />
         </article>
         <div class="actions">
           <button @click="swap(2)"><ArrowLeftRight />Remplacer</button>
@@ -549,7 +544,7 @@ const steps = computed(() =>
         Pour toutes les portions prévues cette semaine. Seuls les achats dont la quantité change sont
         décochés.
       </p>
-      <label class="tick basket-filter"
+      <label class="tick basket-filter glass-bar"
         ><input type="checkbox" v-model="unchecked" />Masquer les achats cochés
         <span aria-live="polite">{{ list.length - count }} à acheter</span></label
       >
@@ -579,11 +574,7 @@ const steps = computed(() =>
             aria-label="Chercher une recette"
             placeholder="Une recette, un ingrédient…"
         /></label>
-        <div class="filters">
-          <button v-for="(f, i) in filters" :key="f" :aria-pressed="filter === i" @click="filter = i">
-            {{ f }}
-          </button>
-        </div>
+        <SlideTabs class="filters" v-model="filter" label="Filtrer les recettes" :labels="filters" />
         <div :class="{ catalog: tab === 1 }">
           <div v-for="(m, i) in filtered" :key="m.id" class="mealrow">
             <button class="mini" @click="choose(m.id)">
@@ -603,15 +594,13 @@ const steps = computed(() =>
                 ></span
               >
             </button>
-            <button
+            <FavoriteButton
               v-if="tab === 1"
               class="ico"
-              :aria-pressed="!!data.favorites?.[m.id]"
-              :aria-label="'Favori · ' + m.name"
-              @click="favorite(m.id)"
-            >
-              <Heart :fill="data.favorites?.[m.id] ? 'currentColor' : 'none'" />
-            </button>
+              :liked="!!data.favorites?.[m.id]"
+              :label="'Favori · ' + m.name"
+              @toggle="favorite(m.id)"
+            />
             <button v-else class="ico" :aria-label="'Choisir ' + m.name" @click="choose(m.id)">
               <Plus />
             </button>
@@ -635,24 +624,21 @@ const steps = computed(() =>
       @close="close"
     >
       <div class="detail">
-        <img
-          @error="hidePhoto"
-          @load="($event.target as HTMLImageElement).style.display = ''"
-          class="dish"
-          :src="picture(id)"
-          :alt="current.name"
-        />
-        <div class="between">
-          <h2>{{ current.name }}</h2>
-          <button
-            class="ico"
-            :aria-pressed="!!data.favorites?.[id]"
-            aria-label="Recette favorite"
-            @click="favorite(id)"
-          >
-            <Heart :fill="data.favorites?.[id] ? 'currentColor' : 'none'" />
-          </button>
+        <div class="feature">
+          <img
+            @error="hidePhoto"
+            @load="($event.target as HTMLImageElement).style.display = ''"
+            class="dish"
+            :src="picture(id)"
+            :alt="current.name"
+          />
+          <FavoriteButton
+            label="Recette favorite"
+            :liked="!!data.favorites?.[id]"
+            @toggle="favorite(id)"
+          />
         </div>
+        <h2>{{ current.name }}</h2>
         <p class="note" v-if="sheet !== 'batch'">
           {{ current.time }} min · ≈ {{ recipePlate.protein }} g de protéines et
           {{ kcal(recipePlate.energy) }} par portion
@@ -1113,12 +1099,12 @@ const steps = computed(() =>
 </template>
 <style scoped>
 .food {
-  --f-gray: #626460;
-  --f-rule: 1px solid #dedfda;
+  --f-gray: var(--gray);
+  --f-rule: 1px solid var(--line);
   --f-action: var(--action, #bb321b);
-  --f-black: #141516;
+  --f-black: var(--ink);
   --f-mono: var(--mono);
-  color: #151616;
+  color: var(--ink);
 }
 .food :is(p, b, h2) {
   overflow-wrap: anywhere;
@@ -1127,8 +1113,6 @@ const steps = computed(() =>
   flex: none;
 }
 .top,
-.tabs,
-.tabs button,
 .dates,
 .dates button:not(.calendarLink),
 .caption,
@@ -1138,7 +1122,6 @@ const steps = computed(() =>
 .mini,
 .mealrow,
 .ico,
-.heart,
 .summary,
 .between,
 .tick,
@@ -1175,26 +1158,11 @@ const steps = computed(() =>
 .top {
   margin-top: 24px;
   align-items: flex-start;
-  gap: 9px;
+  gap: 18px;
   flex-direction: column;
-  border-bottom: var(--f-rule);
 }
-.tabs {
-  margin: 0;
+.food-tabs {
   width: 100%;
-  border: 0;
-  gap: 26px;
-}
-.tabs button {
-  min-width: 44px;
-  font-size: 16px;
-  min-height: 48px;
-  color: var(--f-gray);
-  border-bottom: 2px solid transparent;
-}
-.tabs button[aria-pressed='true'] {
-  color: var(--f-action);
-  border-color: currentColor;
 }
 .dates {
   margin: 8px -10px 8px 0;
@@ -1278,18 +1246,13 @@ const steps = computed(() =>
   }
 }
 .dates button:not(.calendarLink),
-.ico,
-.heart {
+.ico {
   width: 44px;
   min-width: 44px;
   justify-content: center;
 }
 .dates svg {
   width: 21px;
-}
-.ico[aria-pressed='true'],
-.heart[aria-pressed='true'] {
-  color: var(--f-action);
 }
 .spread {
   display: grid;
@@ -1306,9 +1269,10 @@ const steps = computed(() =>
 }
 .personal {
   grid-area: stats;
+  padding: 11px 15px 16px;
   container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
   column-gap: 16px;
   text-align: left;
   width: 100%;
@@ -1349,6 +1313,7 @@ const steps = computed(() =>
   flex-direction: column;
   font-weight: 500;
   gap: 5px;
+  justify-content: space-between;
   font-size: 14px;
   letter-spacing: -0.015em;
 }
@@ -1417,16 +1382,7 @@ const steps = computed(() =>
   font-weight: 450;
   color: var(--f-gray);
 }
-.heart,
-.catalog .ico {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: var(--paper);
-  border-radius: 3px;
-}
-.heart svg,
-.ico svg {
+.ico:not(.heart) svg {
   width: 20px;
 }
 .actions {
@@ -1445,7 +1401,8 @@ const steps = computed(() =>
 }
 .actions button:last-child,
 .confirm {
-  background: var(--f-black);
+  background: var(--glass-ink);
+  box-shadow: var(--glass-rim);
   color: white;
   border-color: transparent;
 }
@@ -1512,7 +1469,7 @@ const steps = computed(() =>
   width: clamp(72px, 20vw, 96px);
   aspect-ratio: 1.1;
   object-fit: cover;
-  border-radius: 3px;
+  border-radius: 12px;
 }
 .mini b,
 .mini small,
@@ -1560,11 +1517,8 @@ const steps = computed(() =>
 .catalog .mini img {
   width: 100%;
   aspect-ratio: 1.1;
-  margin-bottom: 10px;
-}
-.catalog .ico {
-  top: 5px;
-  right: 5px;
+  border-radius: 18px;
+  margin-bottom: 11px;
 }
 .catalog .mini b {
   text-wrap: balance;
@@ -1620,7 +1574,7 @@ const steps = computed(() =>
   width: 100%;
   height: clamp(135px, 24dvh, 310px);
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 18px;
   margin-bottom: 12px;
 }
 .detail h2 {
@@ -1637,7 +1591,10 @@ const steps = computed(() =>
   margin-right: auto;
 }
 .stepper button {
-  border: var(--f-rule);
+  border-radius: 50%;
+  background: var(--glass-ice);
+  box-shadow: var(--ice-rim);
+  color: var(--action);
 }
 .detail select {
   min-height: 44px;
@@ -1667,9 +1624,12 @@ const steps = computed(() =>
 }
 .search {
   gap: 8px;
-  background: #eeefeb;
-  padding: 0 14px;
-  border-radius: 4px;
+  background: #ffffff9e;
+  box-shadow:
+    inset 0 0 0 1px #526f801f,
+    inset 0 1px 2px #fff;
+  padding: 0 16px;
+  border-radius: 99px;
 }
 .search svg {
   width: 18px;
@@ -1686,28 +1646,39 @@ const steps = computed(() =>
   border: 0;
   font: inherit;
 }
+.search:focus-within {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.search input:focus-visible {
+  outline: none;
+}
 .filters {
-  display: flex;
-  gap: 10px;
-  justify-content: space-between;
-  overflow-x: auto;
-  margin: 8px 0 3px;
-  scrollbar-width: thin;
+  max-width: 550px;
+  margin: 12px 0 8px;
 }
-.filters button {
-  flex: none;
-  font-size: 13px;
-  white-space: nowrap;
-  min-width: 44px;
-  color: var(--f-gray);
+section > .browse .filters {
+  position: sticky;
+  top: max(10px, env(safe-area-inset-top));
+  z-index: 2;
+  background: linear-gradient(165deg, #edf2f4d9, #e1e9edd6);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+  box-shadow:
+    inset 0 1px 1px #fff8,
+    inset 0 0 0 1px #66849317,
+    0 3px 14px -7px #24384845;
 }
-.filters button[aria-pressed='true'] {
-  color: var(--f-action);
-  text-decoration: underline;
-  text-underline-offset: 6px;
+.catalog .mealrow {
+  scroll-margin-top: 68px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  section > .browse .filters {
+    background: #e6edf0;
+  }
 }
 section > .browse {
-  padding-top: 18px;
+  padding-top: 6px;
 }
 .link {
   color: var(--f-action);
@@ -1738,7 +1709,6 @@ section > .browse {
 .basket-filter {
   position: sticky;
   top: env(safe-area-inset-top);
-  background: var(--paper);
   z-index: 1;
   font-size: 14px;
   gap: 8px;
@@ -1807,7 +1777,7 @@ section > .browse {
   width: 53px;
   height: 53px;
   object-fit: cover;
-  border-radius: 3px;
+  border-radius: 12px;
 }
 .preview strong,
 .selected {
@@ -1852,14 +1822,7 @@ section > .browse {
     column-gap: 44px;
   }
   .search {
-    max-width: 500px;
-  }
-  .filters {
-    gap: 24px;
-    justify-content: flex-start;
-  }
-  .filters button {
-    font-size: 15px;
+    max-width: 550px;
   }
 }
 @media (min-width: 780px) {
@@ -1869,9 +1832,8 @@ section > .browse {
     flex-direction: row;
     align-items: center;
   }
-  .tabs {
-    width: auto;
-    gap: 30px;
+  .food-tabs {
+    width: 360px;
   }
   .spread {
     grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr);
@@ -1880,8 +1842,7 @@ section > .browse {
     grid-template-rows: auto 1fr;
   }
   .personal {
-    border-top: 2px solid var(--f-black);
-    padding-top: 10px;
+    padding: 18px 22px 24px;
   }
   .plans {
     margin-bottom: 12px;
@@ -1898,10 +1859,6 @@ section > .browse {
   }
   .caption {
     margin: 18px 0 12px;
-  }
-  .catalog .ico {
-    top: 10px;
-    right: 10px;
   }
   .catalog .mini img {
     aspect-ratio: 1.2;
@@ -1920,6 +1877,20 @@ section > .browse {
   }
 }
 @media (min-width: 1040px) {
+  section > .browse {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(490px, 1fr);
+    gap: 12px 20px;
+  }
+  section > .browse .search,
+  section > .browse .filters {
+    max-width: none;
+    margin: 0;
+  }
+  section > .browse .catalog,
+  section > .browse > p {
+    grid-column: 1 / -1;
+  }
   .catalog {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -1950,9 +1921,7 @@ section > .browse {
   .measure + .measure {
     padding-left: 10px;
   }
-  .tabs {
-    gap: 22px;
-  }
+
   .mini {
     gap: 10px;
   }
@@ -1963,6 +1932,8 @@ section > .browse {
   .mini img {
     width: 66px;
   }
+}
+@media (max-width: 349px) {
   .catalog {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1971,7 +1942,7 @@ section > .browse {
   }
 }
 @media (hover: hover) {
-  .food button:not(:disabled):hover:not(.confirm, .actions button:last-child) {
+  .food button:not(:disabled):hover:not(.heart, .confirm, .actions button:last-child) {
     color: var(--f-action);
   }
   .personal:hover .modify {
@@ -1985,11 +1956,6 @@ section > .browse {
 }
 .cover img {
   border-radius: 18px;
-}
-.heart {
-  border-radius: 50%;
-  background: #fafdfed9;
-  backdrop-filter: var(--frost);
 }
 .actions button,
 .planning input,

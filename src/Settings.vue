@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { Download, Upload, ChevronRight } from 'lucide-vue-next'
+import { Download, Upload, ChevronRight } from './icons'
 import Sheet from './Sheet.vue'
 import Setup from './Setup.vue'
 import { suggestedLevel } from './sport'
@@ -131,7 +131,7 @@ function importData() {
     />
   </Sheet>
   <Sheet v-else title="Profil et réglages" @close="sheet = ''">
-    <button class="personalize" @click="setup = existing ? 'renew' : 'edit'">
+    <button class="personalize glass-stage" @click="setup = existing ? 'renew' : 'edit'">
       <span>Personnaliser mon programme</span><ChevronRight :size="19" />
     </button>
     <p class="plan-summary">
@@ -252,7 +252,7 @@ h3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #081219;
+  --light: 90% 30%;
   border-radius: 12px;
   color: #e7fbff;
   padding: 17px 18px;

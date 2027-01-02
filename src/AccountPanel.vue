@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { LogOut, CloudCheck, RefreshCw, Copy, UserPlus } from 'lucide-vue-next'
+import { LogOut, CloudCheck, RefreshCw, Copy, UserPlus } from './icons'
 import { api, user, logout, trusted, sync, status, syncError } from './account'
 const problem = ref(''),
   invitation = ref(''),
